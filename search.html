@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+<title>재고 검색</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f5f5f5;
+padding:40px;
+}
+
+h1{
+font-size:28px;
+}
+
+input{
+font-size:20px;
+padding:10px;
+width:300px;
+}
+
+button{
+font-size:18px;
+padding:10px;
+margin-left:10px;
+}
+
+.result{
+margin-top:30px;
+}
+
+.result a{
+display:block;
+padding:12px;
+background:white;
+border:1px solid #ccc;
+margin-bottom:6px;
+text-decoration:none;
+color:black;
+font-size:18px;
+}
+
+.result a:hover{
+background:#eaeaea;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>재고 검색</h1>
+
+<input type="text" id="keyword" placeholder="검색어 입력">
+<button onclick="searchExcel()">검색</button>
+
+<div class="result" id="result"></div>
+
+
+<script>
+
+let workbook;
+
+
+/* 엑셀 파일 로드 */
+
+fetch("inventory.xlsx")
+.then(res => res.arrayBuffer())
+.then(data => {
+
+workbook = XLSX.read(data,{type:"array"});
+
+});
+
+const sheetLinks = {
+
+"ㄱ":"https://docs.google.com/spreadsheets/d/1yl7DM8U-_SgPGTlpFmRMrAgyulFamOUPMgdNZoCHuew/edit?gid=1708882109#gid=1708882109",
+
+"기계탭":"https://docs.google.com/spreadsheets/d/1yl7DM8U-_SgPGTlpFmRMrAgyulFamOUPMgdNZoCHuew/edit?gid=378872909#gid=378872909",
+
+"ㄱ2":"https://docs.google.com/spreadsheets/d/1yl7DM8U-_SgPGTlpFmRMrAgyulFamOUPMgdNZoCHuew/edit?gid=1279173120#gid=1279173120",
+
+"ㄱ3":"https://docs.google.com/spreadsheets/d/1yl7DM8U-_SgPGTlpFmRMrAgyulFamOUPMgdNZoCHuew/edit?gid=1208348525#gid=1208348525",
+
+"ㅇ3":"https://docs.google.com/spreadsheets/d/1yl7DM8U-_SgPGTlpFmRMrAgyulFamOUPMgdNZoCHuew/edit?gid=1315828472#gid=1315828472"
+
+};
+
+
+
+function searchExcel(){
+
+const keyword =
+document.getElementById("keyword").value.toLowerCase();
+
+let foundSheets = new Set();
+
+
+workbook.SheetNames.forEach(name=>{
+
+const sheet = workbook.Sheets[name];
+
+const data = XLSX.utils.sheet_to_json(sheet,{header:1});
+
+data.forEach(row=>{
+
+row.forEach(cell=>{
+
+if(cell && cell.toString().toLowerCase().includes(keyword)){
+
+foundSheets.add(name);
+
+}
+
+});
+
+});
+
+});
+
+
+let html="";
+
+
+foundSheets.forEach(name=>{
+
+const link = sheetLinks[name];
+
+if(link){
+
+html += `<a href="${link}" target="_blank">${name} 시트 열기</a>`;
+
+}
+
+});
+
+
+if(html===""){
+
+html="검색 결과 없음";
+
+}
+
+
+document.getElementById("result").innerHTML = html;
+
+}
+
+</script>
+
+</body>
+
+</html>
